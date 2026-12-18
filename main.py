@@ -1,32 +1,21 @@
-#!/usr/bin/env python3
-"""Writes one three-word production outage alert to entry.txt.
-
-The alert is exactly three words followed by a brief parenthetical
-reason, kept well under the 140-character gate.
-"""
-
 import os
-
-TEXT = "Backup Restored Nothing (zero rows, record speed)"
-
-
-def check(text):
-    assert 1 <= len(text) <= 140, f"length {len(text)} outside 1-140"
-    assert "\n" not in text, "alert must be one line"
-    head, sep, tail = text.partition("(")
-    assert sep and tail.endswith(")"), "missing parenthetical reason"
-    words = head.split()
-    assert len(words) == 3, f"expected exactly 3 words before '(', got {words}"
+from pathlib import Path
 
 
-def main():
-    check(TEXT)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(TEXT)
-    print(f"wrote {len(TEXT)} chars to {path}")
+def main() -> None:
+    alert = "Pager Resurrected Greg"
+    reason = "happily retired since 2019"
+    line = f"{alert} ({reason})"
+
+    assert len(alert.split()) == 3, "alert must be exactly three words"
+    assert 1 <= len(line) <= 140, "line must fit the 140 character gate"
+    assert "\n" not in line, "entry must be one line"
+    assert "(" not in alert and ")" not in reason, "keep one parenthetical"
+    assert reason.strip(), "reason must not be empty"
+
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(line + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
